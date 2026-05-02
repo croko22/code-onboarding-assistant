@@ -10,7 +10,7 @@ function DangerZones({ repoData }) {
   const [loaded, setLoaded] = useState(false);
 
   const loadDangerZones = async () => {
-    if (loaded) return; // Don't reload if already loaded
+    if (loaded) return;
     
     setLoading(true);
     setError(null);
@@ -41,109 +41,203 @@ function DangerZones({ repoData }) {
     loadDangerZones();
   }, []);
 
-  const getRiskColor = (level) => {
+  const getRiskConfig = (level) => {
     switch (level?.toLowerCase()) {
       case 'high':
-        return 'border-red-500 bg-red-900/30';
+        return {
+          border: 'border-red-500/50',
+          bg: 'bg-red-500/10',
+          badge: 'from-red-500 to-orange-500',
+          icon: 'text-red-400',
+          glow: 'from-red-500 to-orange-500'
+        };
       case 'medium':
-        return 'border-yellow-500 bg-yellow-900/30';
+        return {
+          border: 'border-yellow-500/50',
+          bg: 'bg-yellow-500/10',
+          badge: 'from-yellow-500 to-orange-500',
+          icon: 'text-yellow-400',
+          glow: 'from-yellow-500 to-orange-500'
+        };
       default:
-        return 'border-gray-500 bg-gray-900/30';
-    }
-  };
-
-  const getRiskBadgeColor = (level) => {
-    switch (level?.toLowerCase()) {
-      case 'high':
-        return 'bg-red-600 text-red-100';
-      case 'medium':
-        return 'bg-yellow-600 text-yellow-100';
-      default:
-        return 'bg-gray-600 text-gray-100';
+        return {
+          border: 'border-blue-500/50',
+          bg: 'bg-blue-500/10',
+          badge: 'from-blue-500 to-cyan-500',
+          icon: 'text-blue-400',
+          glow: 'from-blue-500 to-cyan-500'
+        };
     }
   };
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="border-b border-gray-700 pb-4">
-        <h2 className="text-2xl font-bold text-red-400">⚠️ Danger Zones</h2>
-        <p className="text-sm text-gray-400 mt-1">
-          Files and areas that require extra caution
-        </p>
+    <div className="p-8 lg:p-12 space-y-8">
+      {/* Enhanced Header */}
+      <div className="relative group">
+        <div className="absolute -inset-1 bg-gradient-to-r from-red-500 to-orange-500 rounded-2xl blur-xl opacity-0 group-hover:opacity-20 transition-opacity duration-500"></div>
+        <div className="relative bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/20 rounded-2xl p-6 lg:p-8">
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-red-500/20 to-orange-500/20 rounded-xl flex items-center justify-center border border-red-500/30">
+              <svg className="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent mb-2">
+                Danger Zones
+              </h2>
+              <p className="text-sm lg:text-base text-gray-400">
+                Files and areas that require extra caution when modifying
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {loading && (
-        <div className="flex items-center justify-center py-12">
-          <div className="flex items-center gap-3">
-            <svg className="animate-spin h-8 w-8 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            <span className="text-gray-300">Analyzing danger zones...</span>
+        <div className="flex flex-col items-center justify-center py-20">
+          <div className="relative mb-8">
+            <div className="w-24 h-24 border-4 border-red-500/20 border-t-red-500 rounded-full animate-spin"></div>
+            <div className="absolute inset-0 w-24 h-24 border-4 border-orange-500/20 border-t-orange-500 rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
           </div>
+          <p className="text-gray-300 font-bold text-lg">Analyzing danger zones...</p>
+          <p className="text-gray-500 text-sm mt-2">This may take a moment</p>
         </div>
       )}
 
       {error && (
-        <div className="bg-red-900/50 border border-red-500 rounded-lg p-4">
-          <p className="text-red-200">{error}</p>
-          <button
-            onClick={loadDangerZones}
-            className="mt-3 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm"
-          >
-            Try Again
-          </button>
+        <div className="relative group">
+          <div className="absolute -inset-1 bg-gradient-to-r from-red-500 to-orange-500 rounded-2xl blur-xl opacity-20"></div>
+          <div className="relative bg-red-500/10 backdrop-blur-sm border border-red-500/30 rounded-2xl p-6 lg:p-8 shadow-2xl">
+            <div className="flex items-start gap-4">
+              <div className="flex-shrink-0 w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center">
+                <svg className="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <h3 className="text-red-300 font-bold text-lg mb-2">Error Loading Danger Zones</h3>
+                <p className="text-red-200 mb-4">{error}</p>
+                <button
+                  onClick={loadDangerZones}
+                  className="px-6 py-3 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white rounded-xl text-sm font-bold transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-red-500/30"
+                >
+                  Try Again
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
       {!loading && !error && dangerZones.length === 0 && (
-        <div className="text-center py-12 text-gray-400">
-          <p className="text-lg">✅ No critical danger zones identified</p>
-          <p className="text-sm mt-2">This repository appears to have a safe structure for beginners</p>
+        <div className="text-center py-20">
+          <div className="relative inline-block mb-8">
+            <div className="absolute -inset-4 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full blur-2xl opacity-20"></div>
+            <div className="relative w-32 h-32 bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-full flex items-center justify-center border-4 border-green-500/30">
+              <svg className="w-16 h-16 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+          </div>
+          <h3 className="text-3xl font-bold text-gray-200 mb-3">All Clear!</h3>
+          <p className="text-gray-400 text-lg max-w-md mx-auto">
+            No critical danger zones identified. This repository appears to have a safe structure for beginners.
+          </p>
         </div>
       )}
 
       {!loading && !error && dangerZones.length > 0 && (
-        <div className="space-y-4">
-          {dangerZones.map((zone, index) => (
-            <div
-              key={index}
-              className={`rounded-lg p-5 border-2 ${getRiskColor(zone.riskLevel)}`}
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex-1">
-                  <code className="text-blue-400 font-mono text-sm break-all">
-                    {zone.file}
-                  </code>
-                </div>
-                <span className={`ml-4 px-3 py-1 rounded-full text-xs font-semibold ${getRiskBadgeColor(zone.riskLevel)}`}>
-                  {zone.riskLevel || 'Unknown'} Risk
-                </span>
-              </div>
+        <>
+          <div className="grid gap-6">
+            {dangerZones.map((zone, index) => {
+              const config = getRiskConfig(zone.riskLevel);
+              return (
+                <div
+                  key={index}
+                  className="relative group animate-in fade-in slide-in-from-bottom-4 duration-500"
+                  style={{ animationDelay: `${index * 100}ms` }}
+                >
+                  {/* Enhanced glow effect */}
+                  <div className={`absolute -inset-1 bg-gradient-to-r ${config.glow} rounded-2xl blur-xl opacity-0 group-hover:opacity-30 transition-opacity duration-500`}></div>
+                  
+                  {/* Card */}
+                  <div className={`relative bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border-2 ${config.border} rounded-2xl p-6 lg:p-8 shadow-2xl hover:scale-[1.01] transition-all duration-300`}>
+                    {/* Header */}
+                    <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6">
+                      <div className="flex-1 flex items-start gap-4">
+                        <div className={`flex-shrink-0 w-12 h-12 bg-gradient-to-br ${config.bg} rounded-xl flex items-center justify-center border ${config.border}`}>
+                          <svg className={`w-6 h-6 ${config.icon}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                          </svg>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <code className="text-sm lg:text-base font-mono text-blue-400 break-all block font-semibold">
+                            {zone.file}
+                          </code>
+                        </div>
+                      </div>
+                      <span className={`flex-shrink-0 px-5 py-2.5 bg-gradient-to-r ${config.badge} text-white rounded-full text-xs font-black shadow-lg whitespace-nowrap tracking-wide`}>
+                        {zone.riskLevel?.toUpperCase() || 'UNKNOWN'} RISK
+                      </span>
+                    </div>
 
-              <div className="space-y-3">
+                    {/* Content */}
+                    <div className="space-y-4">
+                      {/* Why Dangerous */}
+                      <div className="bg-slate-950/50 rounded-xl p-5 border border-white/10 hover:border-red-500/30 transition-colors duration-300">
+                        <div className="flex items-start gap-3">
+                          <svg className="w-6 h-6 text-red-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                          </svg>
+                          <div className="flex-1">
+                            <p className="text-sm font-bold text-red-300 mb-2 uppercase tracking-wide">Why This Is Dangerous</p>
+                            <p className="text-gray-300 text-sm lg:text-base leading-relaxed">{zone.reason}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* What To Do Instead */}
+                      <div className="bg-slate-950/50 rounded-xl p-5 border border-green-500/30 hover:border-green-500/50 transition-colors duration-300">
+                        <div className="flex items-start gap-3">
+                          <svg className="w-6 h-6 text-green-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          <div className="flex-1">
+                            <p className="text-sm font-bold text-green-300 mb-2 uppercase tracking-wide">What To Do Instead</p>
+                            <p className="text-gray-300 text-sm lg:text-base leading-relaxed">{zone.whatToDoInstead}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Enhanced Pro Tip */}
+          <div className="relative group mt-10">
+            <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl blur-xl opacity-0 group-hover:opacity-30 transition-opacity duration-500"></div>
+            <div className="relative bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-blue-500/30 rounded-2xl p-6 lg:p-8">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-xl flex items-center justify-center border border-blue-500/30">
+                  <svg className="w-7 h-7 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                </div>
                 <div>
-                  <p className="text-sm font-semibold text-gray-300 mb-1">⚠️ Why This Is Dangerous:</p>
-                  <p className="text-gray-300 text-sm">{zone.reason}</p>
-                </div>
-
-                <div className="bg-gray-800/50 rounded p-3 border border-gray-700">
-                  <p className="text-sm font-semibold text-green-400 mb-1">✅ What To Do Instead:</p>
-                  <p className="text-gray-300 text-sm">{zone.whatToDoInstead}</p>
+                  <h3 className="text-xl lg:text-2xl font-bold text-blue-300 mb-3">💡 Pro Tip</h3>
+                  <p className="text-gray-300 text-base lg:text-lg leading-relaxed">
+                    When in doubt, <span className="font-bold text-blue-300">always ask a senior developer</span> before modifying these files. 
+                    It's better to ask questions than to accidentally break something critical. 
+                    Consider <span className="font-bold text-cyan-300">creating a backup branch</span> before making changes to high-risk areas.
+                  </p>
                 </div>
               </div>
             </div>
-          ))}
-        </div>
-      )}
-
-      {!loading && !error && dangerZones.length > 0 && (
-        <div className="bg-blue-900/30 border border-blue-700 rounded-lg p-4 mt-6">
-          <p className="text-sm text-blue-200">
-            💡 <strong>Pro Tip:</strong> When in doubt, always ask a senior developer before modifying these files. 
-            It's better to ask questions than to accidentally break something critical.
-          </p>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

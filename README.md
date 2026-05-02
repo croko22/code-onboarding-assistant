@@ -42,17 +42,20 @@ Junior developers waste hours (sometimes days) trying to understand new codebase
 ### Backend
 - **Node.js** + **Express** - REST API server
 - **Axios** - HTTP client for GitHub API
-- **Claude AI** (Anthropic) - AI-powered code analysis
+- **Multiple AI Providers** - Choose from Claude, Gemini, or NVIDIA
 
 ### Frontend
 - **React** + **Vite** - Fast, modern UI
-- **Tailwind CSS** - Utility-first styling
+- **Tailwind CSS v4** - Modern utility-first styling with glassmorphism
 - **Axios** - API communication
 
 ## Prerequisites
 
 - **Node.js** 18+ and npm
-- **Anthropic API Key** (Claude) - [Get one here](https://console.anthropic.com/)
+- **AI API Key** (choose one):
+  - **Claude** (Anthropic) - [Get one here](https://console.anthropic.com/)
+  - **Gemini** (Google) - [Get one here](https://makersuite.google.com/app/apikey)
+  - **NVIDIA NIM** - [Get one here](https://build.nvidia.com/)
 - **GitHub Token** (optional, for higher rate limits) - [Create one here](https://github.com/settings/tokens)
 
 ## Installation
@@ -74,8 +77,21 @@ npm install
 Create a `.env` file in the `backend` directory:
 
 ```env
-# REQUIRED: Your Anthropic API key
-AI_API_KEY=sk-ant-xxxxxxxxxxxxx
+# AI Provider Configuration
+# Options: claude, gemini, nvidia
+AI_PROVIDER=gemini
+
+# Claude API Configuration (if using Claude)
+CLAUDE_API_KEY=sk-ant-xxxxxxxxxxxxx
+CLAUDE_MODEL=claude-3-5-sonnet-20241022
+
+# Google Gemini API Configuration (if using Gemini)
+GEMINI_API_KEY=xxxxxxxxxxxxx
+GEMINI_MODEL=gemini-1.5-pro
+
+# NVIDIA NIM API Configuration (if using NVIDIA)
+NVIDIA_API_KEY=nvapi-xxxxxxxxxxxxx
+NVIDIA_MODEL=meta/llama-3.1-405b-instruct
 
 # Optional: GitHub token for higher rate limits
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxx
@@ -119,13 +135,30 @@ npm run dev
 
 The frontend will run on `http://localhost:5173`
 
+## AI Provider Options
+
+### Claude (Anthropic)
+- **Best for**: High-quality, detailed analysis
+- **Cost**: Pay-per-use
+- **Setup**: Set `AI_PROVIDER=claude` and add `CLAUDE_API_KEY`
+
+### Gemini (Google)
+- **Best for**: Free tier available, good performance
+- **Cost**: Free tier + pay-per-use
+- **Setup**: Set `AI_PROVIDER=gemini` and add `GEMINI_API_KEY`
+
+### NVIDIA NIM
+- **Best for**: Open-source models, flexible deployment
+- **Cost**: Free tier available
+- **Setup**: Set `AI_PROVIDER=nvidia` and add `NVIDIA_API_KEY`
+
 ## Usage
 
 1. **Open your browser** to `http://localhost:5173`
 
 2. **Enter a GitHub repository URL**
    - Example: `https://github.com/facebook/react`
-   - Click "Analyze"
+   - Click "Analyze Repository"
 
 3. **Explore the Overview**
    - Read the project summary
@@ -252,7 +285,7 @@ code-onboarding-assistant/
 │   │   │   └── dangers.js      # Danger zones endpoint
 │   │   └── services/
 │   │       ├── githubService.js # GitHub API integration
-│   │       └── aiService.js     # Claude AI integration
+│   │       └── aiService.js     # Multi-provider AI integration
 │   ├── server.js               # Express server entry point
 │   ├── package.json
 │   └── .env                    # Environment variables
@@ -276,7 +309,10 @@ code-onboarding-assistant/
 
 | Variable | Required | Description | Default |
 |----------|----------|-------------|---------|
-| `AI_API_KEY` | ✅ Yes | Anthropic API key for Claude | - |
+| `AI_PROVIDER` | ✅ Yes | AI provider to use (claude, gemini, nvidia) | claude |
+| `CLAUDE_API_KEY` | ⚠️ If using Claude | Anthropic API key | - |
+| `GEMINI_API_KEY` | ⚠️ If using Gemini | Google Gemini API key | - |
+| `NVIDIA_API_KEY` | ⚠️ If using NVIDIA | NVIDIA NIM API key | - |
 | `GITHUB_TOKEN` | ❌ No | GitHub personal access token | - |
 | `PORT` | ❌ No | Server port | 3001 |
 | `NODE_ENV` | ❌ No | Environment mode | development |
@@ -291,7 +327,8 @@ code-onboarding-assistant/
 ## Troubleshooting
 
 ### Backend won't start
-- Check that you have a valid `AI_API_KEY` in your `.env` file
+- Check that you have a valid API key for your chosen AI provider
+- Ensure `AI_PROVIDER` matches the provider you have an API key for
 - Ensure port 3001 is not already in use
 - Run `npm install` again if dependencies are missing
 
@@ -305,9 +342,9 @@ code-onboarding-assistant/
 - This increases your rate limit from 60 to 5000 requests/hour
 
 ### AI responses are slow or timing out
-- Claude API can take 10-30 seconds for complex repositories
-- Consider implementing response streaming in a future version
+- AI APIs can take 10-30 seconds for complex repositories
 - Try with smaller repositories first
+- Consider switching to a faster AI provider
 
 ## MVP Scope
 
@@ -330,6 +367,7 @@ This is an MVP (Minimum Viable Product) with the following intentional limitatio
 - 🔗 Direct links to GitHub files
 - 📊 Visual dependency graphs
 - 🤝 Multi-user collaboration features
+- 🌐 Support for more AI providers
 
 ## License
 

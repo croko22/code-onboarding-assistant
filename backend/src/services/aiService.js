@@ -2,23 +2,49 @@ import axios from 'axios';
 
 class AIService {
   constructor() {
-    this.apiKey = process.env.AI_API_KEY;
-    this.apiUrl = process.env.AI_API_URL || 'https://api.anthropic.com/v1/messages';
-    this.model = process.env.AI_MODEL || 'claude-3-5-sonnet-20241022';
+    // Provider configuration
+    this.provider = process.env.AI_PROVIDER || 'claude'; // claude, gemini, nvidia
+    
+    // Claude configuration
+    this.claudeApiKey = process.env.CLAUDE_API_KEY;
+    this.claudeModel = process.env.CLAUDE_MODEL || 'claude-3-5-sonnet-20241022';
+    
+    // Gemini configuration
+    this.geminiApiKey = process.env.GEMINI_API_KEY;
+    this.geminiModel = process.env.GEMINI_MODEL || 'gemini-1.5-pro';
+    
+    // NVIDIA configuration
+    this.nvidiaApiKey = process.env.NVIDIA_API_KEY;
+    this.nvidiaModel = process.env.NVIDIA_MODEL || 'meta/llama-3.1-405b-instruct';
   }
 
   /**
-   * Call Claude API with a prompt
+   * Call AI provider with a prompt
    * @param {string} systemPrompt - System instructions
    * @param {string} userPrompt - User message
    * @returns {Promise<string>} - AI response
    */
+  async callAI(systemPrompt, userPrompt) {
+    switch (this.provider.toLowerCase()) {
+      case 'gemini':
+        return this.callGemini(systemPrompt, userPrompt);
+      case 'nvidia':
+        return this.callNvidia(systemPrompt, userPrompt);
+      case 'claude':
+      default:
+        return this.callClaude(systemPrompt, userPrompt);
+    }
+  }
+
+  /**
+   * Call Claude API
+   */
   async callClaude(systemPrompt, userPrompt) {
     try {
       const response = await axios.post(
-        this.apiUrl,
+        'https://api.anthropic.com/v1/messages',
         {
-          model: this.model,
+          model: this.claudeModel,
           max_tokens: 4096,
           system: systemPrompt,
           messages: [
@@ -31,7 +57,7 @@ class AIService {
         {
           headers: {
             'Content-Type': 'application/json',
-            'x-api-key': this.apiKey,
+            'x-api-key': this.claudeApiKey,
             'anthropic-version': '2023-06-01'
           }
         }
@@ -40,7 +66,80 @@ class AIService {
       return response.data.content[0].text;
     } catch (error) {
       console.error('Error calling Claude API:', error.response?.data || error.message);
-      throw new Error(`AI service error: ${error.message}`);
+      throw new Error(`Claude API error: ${error.message}`);
+    }
+  }
+
+  /**
+   * Call Google Gemini API
+   */
+  async callGemini(systemPrompt, userPrompt) {
+    try {
+      const response = await axios.post(
+        `https://generativelanguage.googleapis.com/v1beta/models/${this.geminiModel}:generateContent?key=${this.geminiApiKey}`,
+        {
+          contents: [
+            {
+              parts: [
+                {
+                  text: `${systemPrompt}\n\n${userPrompt}`
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 4096,
+          }
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      return response.data.candidates[0].content.parts[0].text;
+    } catch (error) {
+      console.error('Error calling Gemini API:', error.response?.data || error.message);
+      throw new Error(`Gemini API error: ${error.message}`);
+    }
+  }
+
+  /**
+   * Call NVIDIA NIM API
+   */
+  async callNvidia(systemPrompt, userPrompt) {
+    try {
+      const response = await axios.post(
+        'https://integrate.api.nvidia.com/v1/chat/completions',
+        {
+          model: this.nvidiaModel,
+          messages: [
+            {
+              role: 'system',
+              content: systemPrompt
+            },
+            {
+              role: 'user',
+              content: userPrompt
+            }
+          ],
+          temperature: 0.7,
+          max_tokens: 4096,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${this.nvidiaApiKey}`
+          }
+        }
+      );
+
+      return response.data.choices[0].message.content;
+    } catch (error) {
+      console.error('Error calling NVIDIA API:', error.response?.data || error.message);
+      throw new Error(`NVIDIA API error: ${error.message}`);
     }
   }
 
@@ -90,7 +189,7 @@ Please provide a JSON response with the following structure:
 
 Be specific and reference actual files from the repository.`;
 
-    const response = await this.callClaude(systemPrompt, userPrompt);
+    const response = await this.callAI(systemPrompt, userPrompt);
     
     // Parse JSON from response
     try {
@@ -150,7 +249,7 @@ Please provide a JSON response with this structure:
   "explanation": "Additional context or explanation if needed"
 }`;
 
-    const response = await this.callClaude(systemPrompt, userPrompt);
+    const response = await this.callAI(systemPrompt, userPrompt);
     
     try {
       const jsonMatch = response.match(/\{[\s\S]*\}/);
@@ -212,7 +311,7 @@ Focus on:
 - Configuration files that affect production
 - Build/deployment scripts`;
 
-    const response = await this.callClaude(systemPrompt, userPrompt);
+    const response = await this.callAI(systemPrompt, userPrompt);
     
     try {
       const jsonMatch = response.match(/\{[\s\S]*\}/);
