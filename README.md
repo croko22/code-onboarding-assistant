@@ -1,6 +1,13 @@
 # Code Onboarding Assistant 🚀
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Node.js Version](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-18-blue)](https://reactjs.org/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 An AI-powered tool that helps junior developers understand unfamiliar codebases in minutes. Built for the IBM Bob Dev Day Hackathon.
+
+**🎯 Turn idea into impact faster** - Reduce onboarding time from days to minutes.
 
 ## Problem Statement
 
