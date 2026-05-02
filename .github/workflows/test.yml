@@ -1,0 +1,80 @@
+name: Test and Validate
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend-test:
+    name: Backend Setup Validation
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: backend/package-lock.json
+    
+    - name: Install backend dependencies
+      working-directory: ./backend
+      run: npm ci
+    
+    - name: Check backend structure
+      working-directory: ./backend
+      run: |
+        test -f server.js || exit 1
+        test -d src/routes || exit 1
+        test -d src/services || exit 1
+        test -f src/services/githubService.js || exit 1
+        test -f src/services/aiService.js || exit 1
+    
+    - name: Lint check (if eslint configured)
+      working-directory: ./backend
+      run: npm run lint || echo "No lint script configured"
+      continue-on-error: true
+
+  frontend-test:
+    name: Frontend Build Validation
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+    
+    - name: Install frontend dependencies
+      working-directory: ./frontend
+      run: npm ci
+    
+    - name: Build frontend
+      working-directory: ./frontend
+      run: npm run build
+    
+    - name: Check build output
+      working-directory: ./frontend
+      run: test -d dist || exit 1
+
+  documentation-check:
+    name: Documentation Validation
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Check required files
+      run: |
+        test -f README.md || exit 1
+        test -f .gitignore || exit 1
+        test -f backend/.env.example || exit 1
+        grep -q "IBM Bob Dev Day Hackathon" README.md || exit 1
